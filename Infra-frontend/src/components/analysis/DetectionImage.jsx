@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
     faChevronLeft,
@@ -9,11 +9,12 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
+    buildImageList,
     crackLabel,
     resolveGeometry,
     ringToPoints,
     severityColor,
-} from "../../utils/crackGeometery";
+} from "../../utils/crackGeometry";
 
 /*
  * Draws every detected crack on the uploaded image.
@@ -22,13 +23,24 @@ import {
  * bounding box is used when a crack has no outline.
  */
 const DetectionImage = ({
-    images = [],
-    activeIndex = 0,
-    onChangeIndex,
+    images: imagesProp,
+    cracks = [],
+    imageResults = [],
+    activeIndex: activeIndexProp,
+    onChangeIndex: onChangeIndexProp,
     activeCrackId = null,
     onSelectCrack,
 }) => {
     const [naturalSizes, setNaturalSizes] = useState({});
+    const [internalIndex, setInternalIndex] = useState(0);
+
+    // Controlled (images + activeIndex) or standalone (just `cracks`).
+    const images = useMemo(
+        () => imagesProp ?? buildImageList(cracks, imageResults),
+        [imagesProp, cracks, imageResults]
+    );
+    const activeIndex = activeIndexProp ?? internalIndex;
+    const onChangeIndex = onChangeIndexProp ?? setInternalIndex;
 
     if (images.length === 0) {
         return (

@@ -132,6 +132,7 @@ const generateReport = async (req, res, next) => {
             averageConfidence: analysis.averageConfidence,
             recommendations,
             cracks,
+            imageResults: analysis.imageResults || [],
             totalImages: analysis.totalImages,
         });
 

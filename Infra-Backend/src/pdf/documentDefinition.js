@@ -5,6 +5,41 @@ const {
     buildRecommendations,
 } = require("./helpers");
 
+/* ---- helpers for crack measurements (px from the ML service, mm/cm2 for manual cracks) ---- */
+const fmtNum = (v, digits = 1) =>
+    v === null || v === undefined || Number.isNaN(Number(v))
+        ? "-"
+        : String(Number(Number(v).toFixed(digits)));
+
+const fmtMeasure = (px, mm, unit) => {
+    if (px !== null && px !== undefined) return `${fmtNum(px)} px`;
+    if (mm !== null && mm !== undefined) return `${fmtNum(mm, 2)} ${unit}`;
+    return "-";
+};
+
+const fmtArea = (px, cm2) => {
+    if (px !== null && px !== undefined) return `${Math.round(px)} px\u00B2`;
+    if (cm2 !== null && cm2 !== undefined) return `${fmtNum(cm2, 2)} cm\u00B2`;
+    return "-";
+};
+
+// Long file names have no spaces, so pdfmake cannot wrap them: break manually.
+const wrapName = (name, size = 24) => {
+    const str = String(name || "-");
+    const parts = [];
+    for (let i = 0; i < str.length; i += size) parts.push(str.slice(i, i + size));
+    return parts.join("\n");
+};
+
+const th = (text) => ({
+    text,
+    style: "tableHeader",
+    color: "white",
+    fontSize: 9,
+});
+
+const td = (text, extra = {}) => ({ text: String(text), fontSize: 9, ...extra });
+
 const createDocumentDefinition = (reportData) => {
 
     return {
@@ -232,44 +267,30 @@ const createDocumentDefinition = (reportData) => {
                 table: {
                     headerRows: 1,
 
-                    widths: [60, 120, 90, 90, "*"],
+                    widths: [42, 62, 52, 52, 52, 44, 46, "*"],
 
                     body: [
 
                         [
-                            {
-                                text: "ID",
-                                style: "tableHeader",
-                                color: "white",
-                            },
-                            {
-                                text: "Type",
-                                style: "tableHeader",
-                                color: "white",
-                            },
-                            {
-                                text: "Severity",
-                                style: "tableHeader",
-                                color: "white",
-                            },
-                            {
-                                text: "Confidence",
-                                style: "tableHeader",
-                                color: "white",
-                            },
-                            {
-                                text: "Status",
-                                style: "tableHeader",
-                                color: "white",
-                            },
+                            th("ID"),
+                            th("Type"),
+                            th("Length"),
+                            th("Max Width"),
+                            th("Area"),
+                            th("Severity"),
+                            th("Conf."),
+                            th("Status"),
                         ],
 
                         ...(reportData.cracks || []).map(crack => ([
-                            crack.crackId || "-",
-                            crack.crackClass || "-",
-                            crack.severity || "-",
-                            `${crack.confidence}%`,
-                            crack.validationStatus || "-",
+                            td(crack.crackId || "-"),
+                            td(crack.crackClass || "-"),
+                            td(fmtMeasure(crack.lengthPx, crack.length, "mm")),
+                            td(fmtMeasure(crack.maxWidthPx, crack.width, "mm")),
+                            td(fmtArea(crack.areaPx, crack.area)),
+                            td(crack.severity || "-"),
+                            td(`${fmtNum(crack.confidence)}%`),
+                            td(crack.validationStatus || "-"),
                         ]))
 
                     ]
@@ -288,6 +309,74 @@ const createDocumentDefinition = (reportData) => {
                     }
                 }
             },
+
+            //PER-IMAGE ANALYSIS SUMMARY (real AI results only)
+            ...((reportData.imageResults || []).length > 0
+                ? [
+                    {
+                        text: "Per-Image Analysis Summary",
+                        style: "sectionTitle",
+                        margin: [0, 18, 0, 8],
+                    },
+                    {
+                        table: {
+                            headerRows: 1,
+                            widths: [110, 56, 30, 58, 58, 42, 42],
+                            body: [
+                                [
+                                    th("Image"),
+                                    th("Presence"),
+                                    th("Cracks"),
+                                    th("Severity"),
+                                    th("Total Area"),
+                                    th("Longest"),
+                                    th("Widest"),
+                                ],
+                                ...reportData.imageResults.map(r => {
+                                    const m = r.severityMetrics || {};
+                                    const pres = r.presence || {};
+                                    return [
+                                        td(wrapName(r.originalFileName, 20)),
+                                        td(
+                                            pres.label
+                                                ? `${pres.label}${pres.pCracked != null ? ` (${fmtNum(pres.pCracked * 100, 0)}%)` : ""}`
+                                                : "-"
+                                        ),
+                                        td(r.crackCount ?? 0),
+                                        td(
+                                            r.severity
+                                                ? `${r.severity}${r.severityConfidence != null ? ` (${fmtNum(r.severityConfidence, 0)}%)` : ""}`
+                                                : "-"
+                                        ),
+                                        td(
+                                            m.totalAreaPx != null
+                                                ? `${Math.round(m.totalAreaPx)} px\u00B2${m.totalAreaRatio != null ? ` (${fmtNum(m.totalAreaRatio * 100, 2)}%)` : ""}`
+                                                : "-"
+                                        ),
+                                        td(m.maxLengthPx != null ? `${fmtNum(m.maxLengthPx)} px` : "-"),
+                                        td(m.maxWidthPx != null ? `${fmtNum(m.maxWidthPx)} px` : "-"),
+                                    ];
+                                }),
+                            ],
+                        },
+                        layout: {
+                            fillColor: (rowIndex) =>
+                                rowIndex === 0
+                                    ? "#1E3A8A"
+                                    : rowIndex % 2 === 0
+                                        ? "#F9FAFB"
+                                        : null,
+                        },
+                    },
+                    {
+                        text:
+                            "Measurements are in image pixels (px). Real-world units require camera calibration.",
+                        fontSize: 8,
+                        color: "gray",
+                        margin: [0, 6, 0, 0],
+                    },
+                ]
+                : []),
 
             {
                 text: "AI Validation Summary",

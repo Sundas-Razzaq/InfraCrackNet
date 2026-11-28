@@ -3,10 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 
 import PageHeader from "../../../components/dashboard/shared/PageHeader";
 
-import SummaryCards from "../../../components/analysis/SummaryCards";
-import DetectionImage from "../../../components/analysis/DetectionImage";
-import SeverityBar from "../../../components/analysis/SeverityBar";
-import CrackTable from "../../../components/analysis/CrackTable";
+import AnalysisResultsBody from "../../../components/analysis/AnalysisResultsBody";
 import { useRole } from "../../../utils/useRole";
 
 import { getAnalysisResults } from "../../../api/analysisApi";
@@ -27,11 +24,6 @@ const AnalysisDetailsPage = () => {
             try {
                 const response =
                     await getAnalysisResults(analysisId);
-
-                console.log(
-                    "ANALYSIS DETAILS:",
-                    response.data
-                );
 
                 setResults(response.data);
             } catch (error) {
@@ -118,24 +110,10 @@ const AnalysisDetailsPage = () => {
                 </div>
             </div>
 
-            <SummaryCards
+            <AnalysisResultsBody
                 summary={summary}
                 cracks={cracks}
-            />
-
-            <div className="analysis-results-grid">
-                <DetectionImage
-                    cracks={cracks}
-                />
-
-                <SeverityBar
-                    summary={summary}
-                    cracks={cracks}
-                />
-            </div>
-
-            <CrackTable
-                cracks={cracks}
+                imageResults={results.imageResults || []}
             />
 
         </div>

@@ -416,7 +416,7 @@ const getAnalysis = async (req, res, next) => {
         const [detections, reports] = await Promise.all([
             CrackDetection.find({ analysis: analysis._id })
                 .select(
-                    "inspectionImage crackId crackClass confidence severity width length area boundingBox source validationStatus reviewStatus reviewedSeverity isValidated reviewedBy reviewedAt reviewComments"
+                    "inspectionImage crackId mlCrackId crackClass confidence severity width length area lengthPx maxWidthPx meanWidthPx areaPx areaRatio imageWidth imageHeight polygons boundingBox source validationStatus reviewStatus reviewedSeverity isValidated reviewedBy reviewedAt reviewComments"
                 )
                 .populate("inspectionImage", "imageUrl originalFileName")
                 .populate("reviewedBy", "name email")

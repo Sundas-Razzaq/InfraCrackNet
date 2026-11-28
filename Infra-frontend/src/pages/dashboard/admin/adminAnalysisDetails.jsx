@@ -5,10 +5,7 @@ import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 
 import PageHeader from "../../../components/dashboard/shared/PageHeader";
 import { Card, Chip, Row } from "../../../components/dashboard/shared/DetailsKit";
-import SummaryCards from "../../../components/analysis/SummaryCards";
-import DetectionImage from "../../../components/analysis/DetectionImage";
-import SeverityBar from "../../../components/analysis/SeverityBar";
-import CrackTable from "../../../components/analysis/CrackTable";
+import AnalysisResultsBody from "../../../components/analysis/AnalysisResultsBody";
 import LinkedReportsTable from "../../../components/admin/LinkedReportsTable";
 import StatusChip from "../../../components/admin/StatusChip";
 import ValidationBadge from "../../../components/admin/ValidationBadge";
@@ -81,14 +78,11 @@ const AdminAnalysisDetailsPage = () => {
 
             {isCompleted ? (
                 <>
-                    <SummaryCards summary={summary} cracks={detections} />
-
-                    <div className="analysis-results-grid">
-                        <DetectionImage cracks={detections} />
-                        <SeverityBar summary={summary} cracks={detections} />
-                    </div>
-
-                    <CrackTable cracks={detections} />
+                    <AnalysisResultsBody
+                        summary={summary}
+                        cracks={detections}
+                        imageResults={analysis.imageResults || []}
+                    />
                 </>
             ) : (
                 <div className="adm-banner" role="note">
