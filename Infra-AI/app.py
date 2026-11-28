@@ -4,6 +4,15 @@ POST /analyze {"image_url": "https://res.cloudinary.com/..."}  (header: x-api-ke
 Runs: Model 1 (crack presence) -> if cracked: Model 2 (road crack type) + Model 3 (per-crack outline, width, length & severity).
 """
 
+import gradio as gr
+
+with gr.Blocks() as demo:
+    gr.Markdown(
+        "## InfraCrackNet ML API Running\nEndpoints: `POST /analyze`, `POST /analyze-file`, `GET /health`, `GET /docs`"
+    )
+
+app = gr.mount_gradio_app(app, demo, path="/")
+
 import io
 import os
 import threading
@@ -19,7 +28,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 API_KEY = os.environ.get("ML_API_KEY", "")
-MODELS_DIR = os.environ.get("MODELS_DIR", "models")
+MODELS_DIR = os.environ.get("MODELS_DIR", "models" if os.path.exists("models") else ".")
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.environ.get("ALLOWED_IMAGE_HOSTS", "res.cloudinary.com").split(",")
@@ -72,8 +81,10 @@ class AnalyzeRequest(BaseModel):
 
 
 def _models():
-    from ml_models import predict as p1, predict_type as p2, predict_severity as p3
-
+    if os.path.exists("ml_models"):
+        from ml_models import predict as p1, predict_type as p2, predict_severity as p3
+    else:
+        import predict as p1, predict_type as p2, predict_severity as p3
     return p1, p2, p3
 
 
