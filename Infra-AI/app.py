@@ -4,15 +4,6 @@ POST /analyze {"image_url": "https://res.cloudinary.com/..."}  (header: x-api-ke
 Runs: Model 1 (crack presence) -> if cracked: Model 2 (road crack type) + Model 3 (per-crack outline, width, length & severity).
 """
 
-import gradio as gr
-
-with gr.Blocks() as demo:
-    gr.Markdown(
-        "## InfraCrackNet ML API Running\nEndpoints: `POST /analyze`, `POST /analyze-file`, `GET /health`, `GET /docs`"
-    )
-
-app = gr.mount_gradio_app(app, demo, path="/")
-
 import io
 import os
 import threading
@@ -80,11 +71,14 @@ class AnalyzeRequest(BaseModel):
     image_url: str
 
 
+import importlib
+
+
 def _models():
-    if os.path.exists("ml_models"):
-        from ml_models import predict as p1, predict_type as p2, predict_severity as p3
-    else:
-        import predict as p1, predict_type as p2, predict_severity as p3
+    prefix = "ml_models." if os.path.exists("ml_models") else ""
+    p1 = importlib.import_module(f"{prefix}predict")
+    p2 = importlib.import_module(f"{prefix}predict_type")
+    p3 = importlib.import_module(f"{prefix}predict_severity")
     return p1, p2, p3
 
 
@@ -358,3 +352,13 @@ def analyze(req: AnalyzeRequest, x_api_key: str = Header(default="")):
     img = fetch_image(req.image_url)
     with _lock:
         return _py(run_pipeline(img))
+
+
+import gradio as gr
+
+with gr.Blocks() as demo:
+    gr.Markdown(
+        "## InfraCrackNet ML API Running\nEndpoints: `POST /analyze`, `POST /analyze-file`, `GET /health`, `GET /docs`"
+    )
+
+app = gr.mount_gradio_app(app, demo, path="/")
