@@ -14,7 +14,7 @@ import {
     resolveGeometry,
     ringToPoints,
     severityColor,
-} from "../../utils/crackGeometry";
+} from "../../utils/crackGeometery";
 
 /*
  * Draws every detected crack on the uploaded image.

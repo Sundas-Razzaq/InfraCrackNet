@@ -1,5 +1,5 @@
 import SeverityBadge from "./SeverityBadge";
-import { fmtPx } from "../../utils/crackGeometry";
+import { fmtPx } from "../../utils/crackGeometery";
 
 /* Overall summary for the image currently shown (from the ML service). */
 const ImageSummary = ({ image }) => {

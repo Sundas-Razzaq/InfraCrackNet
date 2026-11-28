@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { boxToPercentStyle } from "../../utils/crackGeometry";
+import { boxToPercentStyle } from "../../utils/crackGeometery";
 
 const AnnotationCanvas = ({
     image,
@@ -193,8 +193,8 @@ const AnnotationCanvas = ({
                                 key={crack._id}
                                 type="button"
                                 className={`bounding-box ${active
-                                        ? "active"
-                                        : ""
+                                    ? "active"
+                                    : ""
                                     } ${status
                                         ? `status-${status}`
                                         : ""

@@ -1,5 +1,5 @@
 import SeverityBadge from "./SeverityBadge";
-import { crackLabel, severityColor } from "../../utils/crackGeometry";
+import { crackLabel, severityColor } from "../../utils/crackGeometery";
 
 // px value from the ML service, or the calibrated mm value (manual cracks).
 const measure = (px, mm, unit = "mm", digits = 1) => {

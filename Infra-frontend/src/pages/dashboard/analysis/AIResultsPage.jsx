@@ -9,7 +9,7 @@ import DetectionImage from "../../../components/analysis/DetectionImage";
 import SeverityBar from "../../../components/analysis/SeverityBar";
 import CrackTable from "../../../components/analysis/CrackTable";
 import ImageSummary from "../../../components/analysis/ImageSummary";
-import { buildImageList } from "../../../utils/crackGeometry";
+import { buildImageList } from "../../../utils/crackGeometery";
 import { useRole } from "../../../utils/useRole";
 
 import { getAnalysisResults } from "../../../api/analysisApi";

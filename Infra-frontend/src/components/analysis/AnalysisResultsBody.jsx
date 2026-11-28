@@ -6,7 +6,7 @@ import SeverityBar from "./SeverityBar";
 import ImageSummary from "./ImageSummary";
 import CrackTable from "./CrackTable";
 
-import { buildImageList } from "../../utils/crackGeometry";
+import { buildImageList } from "../../utils/crackGeometery";
 
 /*
  * Shared body of every "analysis results" screen (results page, details page,
