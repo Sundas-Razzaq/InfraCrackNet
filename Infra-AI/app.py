@@ -352,13 +352,3 @@ def analyze(req: AnalyzeRequest, x_api_key: str = Header(default="")):
     img = fetch_image(req.image_url)
     with _lock:
         return _py(run_pipeline(img))
-
-
-import gradio as gr
-
-with gr.Blocks() as demo:
-    gr.Markdown(
-        "## InfraCrackNet ML API Running\nEndpoints: `POST /analyze`, `POST /analyze-file`, `GET /health`, `GET /docs`"
-    )
-
-app = gr.mount_gradio_app(app, demo, path="/")
