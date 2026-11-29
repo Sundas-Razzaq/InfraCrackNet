@@ -21,6 +21,18 @@ const {
     authorizeRoles,
 } = require("../middleware/authMiddleware");
 
+const { runQuickAnalysis } = require("../controllers/quickAnalysisController");
+const { quickUploadSingle } = require("../middleware/quickUploadMiddleware");
+
+// Quick Analysis: one image, models run, nothing saved. MUST stay above the /:analysisId routes.
+router.post(
+    "/quick",
+    protect,
+    authorizeRoles("Inspector", "Engineer"),
+    quickUploadSingle,
+    runQuickAnalysis
+);
+
 // Start AI Analysis 
 router.post(
     "/run/:inspectionId",

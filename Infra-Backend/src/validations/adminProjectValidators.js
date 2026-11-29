@@ -7,7 +7,7 @@ const {
 
 const objectId = Joi.string().hex().length(24);
 
-const STRUCTURE_TYPES = ["Bridge", "Building", "Road"];
+const STRUCTURE_TYPES = ["Road"];
 const PRIORITIES = ["Low", "Medium", "High", "Critical"];
 const STATUSES = ["Active", "On Hold", "Completed"];
 
@@ -26,7 +26,7 @@ const createProjectSchema = Joi.object({
         .valid(...STRUCTURE_TYPES)
         .required()
         .messages({
-            "any.only": "Structure type must be Bridge, Building, or Road.",
+            "any.only": "Structure type must be Road.",
             "any.required": "Structure type is required.",
         }),
     location: Joi.string().trim().max(200).required().messages({

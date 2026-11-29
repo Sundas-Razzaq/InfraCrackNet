@@ -160,11 +160,6 @@ const AIResultsPage = () => {
             <ImageSummary image={currentImage} />
 
             <CrackTable
-                title={
-                    currentImage
-                        ? `Detected Cracks — ${currentImage.originalFileName || "Image"}`
-                        : "Detected Cracks"
-                }
                 cracks={currentImage ? currentImage.cracks : cracks}
                 activeCrackId={activeCrackId}
                 onSelectCrack={setActiveCrackId}

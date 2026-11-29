@@ -123,8 +123,6 @@ const ProjectForm = ({ mode = "create", initialData = {}, onSubmit, onCancel }) 
                         disabled={loading}
                     >
                         <option value="">Select structure type</option>
-                        <option value="Bridge">Bridge</option>
-                        <option value="Building">Building</option>
                         <option value="Road">Road</option>
                     </select>
                 </div>

@@ -4,7 +4,7 @@ import StatsCard from "../../components/dashboard/cards/StatsCard";
 import DashboardGrid from "../../components/dashboard/shared/dashboardGrid";
 
 import ActiveInspectionWidget from "../../components/dashboard/widgets/inspector/ActiveInspectionWidget";
-import QuickUploadWidget from "../../components/dashboard/widgets/inspector/QuickUploadWidget";
+import QuickAnalysisWidget from "../../components/dashboard/widgets/inspector/QuickAnalysisWidget";
 import ReminderWidget from "../../components/dashboard/widgets/inspector/ReminderWidget";
 import RecentInspectionWidget from "../../components/dashboard/widgets/inspector/RecentInspectionWidget";
 import { useAuth } from "../../context/useAuth";
@@ -149,7 +149,7 @@ function InspectorDashboard() {
             >
                 <DashboardGrid>
                     <ActiveInspectionWidget />
-                    <QuickUploadWidget />
+                    <QuickAnalysisWidget />
                 </DashboardGrid>
             </motion.section>
 

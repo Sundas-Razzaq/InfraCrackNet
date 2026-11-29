@@ -99,8 +99,6 @@ const AdminProjectsPage = () => {
                     onChange={(e) => setFilter("structureType", e.target.value)}
                 >
                     <option value="">All structures</option>
-                    <option value="Bridge">Bridge</option>
-                    <option value="Building">Building</option>
                     <option value="Road">Road</option>
                 </select>
 

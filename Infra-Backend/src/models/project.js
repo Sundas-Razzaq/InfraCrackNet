@@ -27,7 +27,7 @@ const projectSchema = new mongoose.Schema(
             type: String,
             required: [true, "Structure type is required."],
             enum: {
-                values: ["Bridge", "Building", "Road"],
+                values: ["Road"],
                 message: "Invalid structure type.",
             },
         },

@@ -14,9 +14,9 @@ const updateProjectSchema = Joi.object({
     }),
 
     structureType: Joi.string()
-        .valid("Bridge", "Building", "Road")
+        .valid("Road")
         .messages({
-            "any.only": "Structure type must be Bridge, Building, or Road.",
+            "any.only": "Structure type must be Road.",
         }),
 
     location: Joi.string().trim().max(200).messages({

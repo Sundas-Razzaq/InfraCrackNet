@@ -47,11 +47,6 @@ const AnalysisResultsBody = ({ summary, cracks = [], imageResults = [] }) => {
             <ImageSummary image={current} />
 
             <CrackTable
-                title={
-                    current
-                        ? `Detected Cracks — ${current.originalFileName || "Image"}`
-                        : "Detected Cracks"
-                }
                 cracks={current ? current.cracks : cracks}
                 activeCrackId={activeCrackId}
                 onSelectCrack={setActiveCrackId}
