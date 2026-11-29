@@ -186,9 +186,19 @@ const startAnalysis = async (req, res, next) => {
 
         // Run AI asynchronously (AI_MODE=real: asli models, warna mock)
         const runAnalysis = AI_MODE === "real" ? startRealAnalysis : startMockAnalysis;
-        setImmediate(() => {
-            runAnalysis(analysis._id);
-        });
+        const job = new Promise((resolve) => setImmediate(resolve))
+            .then(() => runAnalysis(analysis._id))
+            .catch((err) => console.error("Analysis job failed:", err));
+
+        // Vercel freezes the function once the response is sent; waitUntil keeps
+        // it alive until the analysis finishes. (Locally this block is skipped.)
+        if (process.env.VERCEL) {
+            try {
+                require("@vercel/functions").waitUntil(job);
+            } catch (err) {
+                console.error("waitUntil unavailable:", err.message);
+            }
+        }
 
         return res.status(201).json({
             success: true,
