@@ -14,7 +14,7 @@ import { useRole } from "../../../utils/useRole";
 
 import { getAnalysisResults } from "../../../api/analysisApi";
 import { getApiErrorMessage } from "../../../api/authApi";
-
+import RecommendationsCard from "../../../components/analysis/RecommendationsCard";
 import { toast } from "react-toastify";
 
 const AIResultsPage = () => {
@@ -164,7 +164,7 @@ const AIResultsPage = () => {
                 activeCrackId={activeCrackId}
                 onSelectCrack={setActiveCrackId}
             />
-
+            <RecommendationsCard recommendations={results.recommendations || []} />
         </div>
     );
 };

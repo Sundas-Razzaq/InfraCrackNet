@@ -7,13 +7,14 @@ import ImageSummary from "./ImageSummary";
 import CrackTable from "./CrackTable";
 
 import { buildImageList } from "../../utils/crackGeometery";
-
+import RecommendationsCard from "./RecommendationsCard";
 /*
  * Shared body of every "analysis results" screen (results page, details page,
  * admin details): summary cards, crack overlay, per-image summary and the
  * per-crack table. Keeps the selected image / crack in sync between them.
  */
-const AnalysisResultsBody = ({ summary, cracks = [], imageResults = [] }) => {
+const AnalysisResultsBody = ({ summary, cracks = [], imageResults = [], recommendations = [],
+}) => {
     const [imageIndex, setImageIndex] = useState(0);
     const [activeCrackId, setActiveCrackId] = useState(null);
 
@@ -51,6 +52,7 @@ const AnalysisResultsBody = ({ summary, cracks = [], imageResults = [] }) => {
                 activeCrackId={activeCrackId}
                 onSelectCrack={setActiveCrackId}
             />
+            <RecommendationsCard recommendations={recommendations} />
         </>
     );
 };

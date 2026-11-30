@@ -15,6 +15,7 @@ const {
 
 const generateReportCode = require("../utils/reportCodeGenerator");
 const generateRecommendations = require("../utils/recommendationGenerator");
+const { recommendationsToStrings } = require("../utils/recommendationGenerator");
 const generateReportPDF = require("../pdf/generateReport");
 
 const {
@@ -93,17 +94,20 @@ const generateReport = async (req, res, next) => {
 
         const reportCode = await generateReportCode();
 
-        const recommendations = generateRecommendations(
-            analysis.overallSeverity,
-            analysis.riskScore
-        );
-
         const cracks = await CrackDetection.find({
             analysis: analysis._id,
             validationStatus: { $ne: "Removed" },
         }).populate(
             "inspectionImage",
             "originalFileName imageUrl"
+        );
+        const recommendations = recommendationsToStrings(
+            generateRecommendations({
+                overallSeverity: analysis.overallSeverity,
+                riskScore: analysis.riskScore,
+                cracks,
+                imageResults: analysis.imageResults || [],
+            })
         );
 
         const pdf = await generateReportPDF({

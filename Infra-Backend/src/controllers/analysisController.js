@@ -18,6 +18,7 @@ const { hasProjectAccess, getProjectScope } = require("../utils/projectAccess");
 const {
     createNotification,
 } = require("../services/notificationService");
+const generateRecommendations = require("../utils/recommendationGenerator");
 
 /* Helper: load analysis + verify project access */
 const loadAnalysisWithAccess = async (
@@ -357,7 +358,6 @@ const getAnalysisResults = async (req, res, next) => {
     try {
         const { analysisId } = req.params;
 
-        // CHANGED: hasProjectAccess so Inspector can view.
         const { analysis, error } =
             await loadAnalysisWithAccess(
                 analysisId,
@@ -471,6 +471,12 @@ const getAnalysisResults = async (req, res, next) => {
                 },
                 // per-image ML results (presence, crack_count, severity, metrics...)
                 imageResults: analysis.imageResults || [],
+                recommendations: generateRecommendations({
+                    overallSeverity: analysis.overallSeverity,
+                    riskScore: analysis.riskScore,
+                    cracks,
+                    imageResults: analysis.imageResults || [],
+                }),
                 cracks,
             },
         });

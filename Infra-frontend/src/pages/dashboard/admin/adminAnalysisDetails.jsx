@@ -82,6 +82,7 @@ const AdminAnalysisDetailsPage = () => {
                         summary={summary}
                         cracks={detections}
                         imageResults={analysis.imageResults || []}
+                        recommendations={data.recommendations || []}
                     />
                 </>
             ) : (

@@ -114,6 +114,7 @@ const AnalysisDetailsPage = () => {
                 summary={summary}
                 cracks={cracks}
                 imageResults={results.imageResults || []}
+                recommendations={results.recommendations || []}
             />
 
         </div>

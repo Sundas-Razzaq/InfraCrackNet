@@ -1342,3 +1342,52 @@
 .status-pill.validated { background: #DCF5E4; color: #15803D; }
 .status-pill.edited    { background: #DFEAFD; color: #2563EB; }
 .status-pill.removed   { background: #F1F5F9; color: #64748B; }
+
+/* ---------- Recommendations card ---------- */
+.recommendations-card {
+    background: var(--color-surface, #fff);
+    border: 1px solid var(--color-border-default, #e5e7eb);
+    border-radius: var(--radius-card, 12px);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+}
+.recommendations-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.recommendations-header h3 { margin: 0; font-size: 16px; }
+.recommendations-note { font-size: 12px; color: #64748B; }
+.recommendations-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.recommendations-list li {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 10px 0;
+    border-top: 1px solid #F1F5F9;
+}
+.recommendations-list li:first-child { border-top: none; }
+.recommendations-list p { margin: 0; font-size: 14px; line-height: 1.5; }
+.rec-priority {
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.rec-priority.immediate { background: #FEE2E2; color: #B91C1C; }
+.rec-priority.shortterm { background: #FEF3C7; color: #B45309; }
+.rec-priority.routine   { background: #DCF5E4; color: #15803D; }
+@media (max-width: 640px) {
+    .recommendations-list li { grid-template-columns: 1fr; gap: 6px; }
+}

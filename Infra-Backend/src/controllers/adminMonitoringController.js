@@ -14,6 +14,8 @@ const {
     IS_SIMULATED_AI,
     AI_DISCLAIMER,
 } = require("../utils/aiMode");
+const generateRecommendations = require("../utils/recommendationGenerator");
+
 
 const RUNNING_STATUSES = ["Queued", "Processing"];
 const STUCK_MINUTES = Number(process.env.ANALYSIS_STUCK_MINUTES) || 15;
@@ -444,6 +446,12 @@ const getAnalysis = async (req, res, next) => {
                     bySeverity,
                 },
                 detections,
+                recommendations: generateRecommendations({
+                    overallSeverity: analysis.overallSeverity,
+                    riskScore: analysis.riskScore,
+                    cracks: detections,
+                    imageResults: analysis.imageResults || [],
+                }),
                 reports,
                 aiMode: AI_MODE,
                 aiDisclaimer: IS_SIMULATED_AI ? AI_DISCLAIMER : null,
