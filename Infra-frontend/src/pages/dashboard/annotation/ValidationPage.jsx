@@ -2,15 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import RejectAnalysisModal from "../../../components/annotation/RejectAnalysisModal";
+import DetectionImage from "../../../components/analysis/DetectionImage";
+import { buildImageList } from "../../../utils/crackGeometry";
 import { startAnalysis } from "../../../api/analysisApi";
 import { approveAnalysis, rejectAnalysis, getValidationResults } from "../../../api/validationApi";
-import {
-    faChevronLeft,
-    faChevronRight,
-} from "@fortawesome/free-solid-svg-icons";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 const EMPTY_CRACKS = [];
 
 const ValidationPage = () => {
@@ -35,28 +30,34 @@ const ValidationPage = () => {
      * VALIDATION IMAGES
      */
 
-    const validationImages = useMemo(() => {
-        const map = new Map();
+    const imageResults = data?.imageResults ?? EMPTY_CRACKS;
 
-        cracks.forEach((crack) => {
-            const image = crack.inspectionImage;
+    const validationImages = useMemo(
+        () => buildImageList(cracks, imageResults),
+        [cracks, imageResults]
+    );
 
-            if (!image?._id) {
-                return;
-            }
+    // AI output card: original AI cracks only (Manual ones excluded)
+    const aiImages = useMemo(
+        () =>
+            validationImages.map((img) => ({
+                ...img,
+                cracks: img.cracks.filter((c) => c.source !== "Manual"),
+            })),
+        [validationImages]
+    );
 
-            if (!map.has(image._id)) {
-                map.set(image._id, {
-                    ...image,
-                    cracks: [],
-                });
-            }
-
-            map.get(image._id).cracks.push(crack);
-        });
-
-        return [...map.values()];
-    }, [cracks]);
+    // Engineer card: everything except cracks the engineer removed
+    const engineerImages = useMemo(
+        () =>
+            validationImages.map((img) => ({
+                ...img,
+                cracks: img.cracks.filter(
+                    (c) => c.validationStatus !== "Removed"
+                ),
+            })),
+        [validationImages]
+    );
 
     useEffect(() => {
         const fetchValidationData = async () => {
@@ -245,36 +246,10 @@ const ValidationPage = () => {
         return null;
     }
 
-    /*
-     * CURRENT IMAGE
-     */
-
     const activeImageIndex = Math.min(
         currentImageIndex,
         Math.max(validationImages.length - 1, 0)
     );
-
-    const currentImage =
-        validationImages[activeImageIndex] || null;
-
-    /*
-     * IMAGE NAVIGATION
-     */
-
-    const handlePreviousImage = () => {
-        setCurrentImageIndex((prev) =>
-            Math.max(prev - 1, 0)
-        );
-    };
-
-    const handleNextImage = () => {
-        setCurrentImageIndex((prev) =>
-            Math.min(
-                prev + 1,
-                validationImages.length - 1
-            )
-        );
-    };
 
     /*
      * VALIDATION DATA
@@ -354,6 +329,20 @@ const ValidationPage = () => {
     const totalAffectedArea =
         summary?.totalAffectedArea ?? 0;
 
+    // Real AI mode measures in pixels; mock mode in mm / cm2.
+    const maxWidthPx = summary?.maxWidthPx ?? 0;
+    const totalAreaPx = summary?.totalAreaPx ?? 0;
+
+    const maxWidthText =
+        maxWidthPx > 0
+            ? `${Number(maxWidthPx).toFixed(1)} px`
+            : `${maxWidth} mm`;
+
+    const areaText =
+        totalAreaPx > 0
+            ? `${Math.round(totalAreaPx)} px²`
+            : `${totalAffectedArea} cm²`;
+
     const overallSeverity =
         summary?.overallSeverity ||
         analysis?.overallSeverity ||
@@ -377,53 +366,6 @@ const ValidationPage = () => {
         confirmed.length +
         edited.length +
         added.length;
-
-    /*
-     * IMAGE NAVIGATION CONTROLS
-     */
-
-    const imageNavigation = (
-        <>
-            <button
-                type="button"
-                className="btn btn-outline"
-                disabled={activeImageIndex === 0}
-                onClick={handlePreviousImage}
-            >
-                <FontAwesomeIcon
-                    icon={faChevronLeft}
-                />
-            </button>
-
-            <div className="detection-summary">
-                <strong>
-                    {validationImages.length > 0
-                        ? `${activeImageIndex + 1} / ${validationImages.length}`
-                        : "0 / 0"}
-                </strong>
-
-                <span>
-                    {currentImage?.originalFileName ||
-                        "Inspection image"}
-                </span>
-            </div>
-
-            <button
-                type="button"
-                className="btn btn-outline"
-                disabled={
-                    validationImages.length === 0 ||
-                    activeImageIndex ===
-                    validationImages.length - 1
-                }
-                onClick={handleNextImage}
-            >
-                <FontAwesomeIcon
-                    icon={faChevronRight}
-                />
-            </button>
-        </>
-    );
 
     /*
      * AI-ONLY VIEW
@@ -516,7 +458,7 @@ const ValidationPage = () => {
                         </span>
 
                         <strong>
-                            {maxWidth} mm
+                            {maxWidthText}
                         </strong>
                     </div>
 
@@ -526,7 +468,7 @@ const ValidationPage = () => {
                         </span>
 
                         <strong>
-                            {totalAffectedArea} cm²
+                            {areaText}
                         </strong>
                     </div>
 
@@ -550,27 +492,11 @@ const ValidationPage = () => {
 
                     </div>
 
-                    <div className="validation-image-container">
-
-                        {currentImage?.imageUrl ? (
-                            <img
-                                src={currentImage.imageUrl}
-                                alt={
-                                    currentImage.originalFileName ||
-                                    "AI detection preview"
-                                }
-                            />
-                        ) : (
-                            <p>
-                                No detection image available.
-                            </p>
-                        )}
-
-                    </div>
-
-                    <div className="detection-footer">
-                        {imageNavigation}
-                    </div>
+                    <DetectionImage
+                        images={aiImages}
+                        activeIndex={activeImageIndex}
+                        onChangeIndex={setCurrentImageIndex}
+                    />
 
                 </div>
 
@@ -716,27 +642,11 @@ const ValidationPage = () => {
 
                     </div>
 
-                    <div className="validation-image-container">
-
-                        {currentImage?.imageUrl ? (
-                            <img
-                                src={currentImage.imageUrl}
-                                alt={
-                                    currentImage.originalFileName ||
-                                    "AI detection"
-                                }
-                            />
-                        ) : (
-                            <p>
-                                No AI image available.
-                            </p>
-                        )}
-
-                    </div>
-
-                    <div className="detection-footer">
-                        {imageNavigation}
-                    </div>
+                    <DetectionImage
+                        images={aiImages}
+                        activeIndex={activeImageIndex}
+                        onChangeIndex={setCurrentImageIndex}
+                    />
 
                     <div className="validation-statistics">
 
@@ -766,7 +676,7 @@ const ValidationPage = () => {
                             </span>
 
                             <strong>
-                                {maxWidth} mm
+                                {maxWidthText}
                             </strong>
                         </div>
 
@@ -802,27 +712,11 @@ const ValidationPage = () => {
 
                     </div>
 
-                    <div className="validation-image-container">
-
-                        {currentImage?.imageUrl ? (
-                            <img
-                                src={currentImage.imageUrl}
-                                alt={
-                                    currentImage.originalFileName ||
-                                    "Engineer reviewed result"
-                                }
-                            />
-                        ) : (
-                            <p>
-                                No reviewed image available.
-                            </p>
-                        )}
-
-                    </div>
-
-                    <div className="detection-footer">
-                        {imageNavigation}
-                    </div>
+                    <DetectionImage
+                        images={engineerImages}
+                        activeIndex={activeImageIndex}
+                        onChangeIndex={setCurrentImageIndex}
+                    />
 
                     <div className="validation-statistics">
 
