@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import RejectAnalysisModal from "../../../components/annotation/RejectAnalysisModal";
 import DetectionImage from "../../../components/analysis/DetectionImage";
-import { buildImageList } from "../../../utils/crackGeometry";
+import { buildImageList } from "../../../utils/crackGeometery";
 import { startAnalysis } from "../../../api/analysisApi";
 import { approveAnalysis, rejectAnalysis, getValidationResults } from "../../../api/validationApi";
 const EMPTY_CRACKS = [];
