@@ -11,7 +11,7 @@ const { analyzeImage } = require("./mlClient");
 
 // Asli models sirf Low / Medium / High dete hain ("Critical" nahi).
 const SEVERITY_RANK = { Low: 1, Medium: 2, High: 3, Critical: 4 };
-const RISK_SCORES = { Low: 25, Medium: 50, High: 75, Critical: 95 };
+const { calculateRiskScore } = require("../utils/riskScore");
 
 const startRealAnalysis = async (analysisId) => {
     try {
@@ -31,7 +31,7 @@ const startRealAnalysis = async (analysisId) => {
         let totalConfidence = 0;
         let totalCracks = 0;
         let highest = null;
-
+        const allDetections = [];
         analysis.currentStep = "Running crack detection";
         await analysis.save();
 
@@ -87,6 +87,11 @@ const startRealAnalysis = async (analysisId) => {
             for (const d of result.detections) {
                 totalConfidence += d.confidence;
                 totalCracks++;
+                allDetections.push({
+                    crackClass: d.crack_class,
+                    maxWidthPx: d.max_width_px,
+                    imageWidth,
+                });
                 if (!highest || SEVERITY_RANK[d.severity] > SEVERITY_RANK[highest]) {
                     highest = d.severity;
                 }
@@ -137,8 +142,11 @@ const startRealAnalysis = async (analysisId) => {
         analysis.averageConfidence =
             totalCracks > 0 ? Number((totalConfidence / totalCracks).toFixed(2)) : 0;
         if (highest) analysis.overallSeverity = highest;
-        analysis.riskScore = highest ? RISK_SCORES[highest] : 0;
-
+        analysis.riskScore = calculateRiskScore({
+            severity: highest,
+            detections: allDetections,
+            imageResults,
+        });
         analysis.status = "Completed";
         analysis.currentStep = "Analysis completed";
         analysis.progress = 100;
